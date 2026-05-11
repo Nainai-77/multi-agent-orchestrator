@@ -86,3 +86,27 @@ python scripts/cli_demo.py
 ## License
 
 MIT
+
+## 📦 落地场景
+
+本框架已落地于以下实际业务系统：
+
+### 🏗️ 国家物流枢纽综合评价分析系统
+
+> 基于大模型 + 规则引擎的物流枢纽评价、排名、诊断与报告生成系统。
+
+**技术栈**：Qwen2.5-VL-7B (bf16) + Streamlit + FastAPI + 配置驱动评分引擎
+
+**核心功能**：
+- 📊 年度量化排名（配置驱动算法算分 → 全量排名）
+- 🔍 单枢纽诊断（五维雷达图 + LLM 诊断专报）
+- 📉 DEA 效率诊断（投入产出效率分析）
+- 💬 分析聊天助手（数据注入 + 多轮对话式逐步追问）
+- 📑 智能申报填报（PDF → 自动抽取项目 → 填入模板）
+
+详细说明请参考 [apps/logistics-hub/README.md](apps/logistics-hub/README.md)
+
+```bash
+cd apps/logistics-hub
+bash start_services.sh
+```

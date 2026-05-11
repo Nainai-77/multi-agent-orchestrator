@@ -1,0 +1,192 @@
+version: v1.1
+name: 国家物流枢纽评价指标体系
+scope: 2023年度国家物流枢纽综合评价
+principles:
+  - 同类优先可比：优先按枢纽类型分组评价
+  - 综合评价与效率评价分离：综合排名不等于DEA效率
+  - 先结构化后生成：报告以结构化结果为准
+  - 缺失值不得默认等同于能力缺失
+
+governance:
+  standard_source:
+    excel_data: data/2023年枢纽年度评价数据汇总表（含2021-2023年数据） - 副本.xlsx
+    word_scoring_draft: data/2025年国家物流枢纽书面评分表（初拟）-1.30.doc
+  mapping_status: partial_manual_mapping
+  freeze_status: provisional_frozen_for_demo
+  expert_review_status: pending_business_review
+  backtest_status: sample_backtest_ready
+  release_level: demo_audit_ready
+  notes:
+    - 当前版本为演示/联调冻结版，不等同于2025正式评分标准终版。
+    - Word评分标准由于环境限制未完成自动结构化抽取，当前为人工归纳映射骨架。
+    - 正式发布前需完成专家复核、版本冻结、历史样本回测。
+
+ranking:
+  dimensions:
+    - key: infrastructure
+      name: 基础设施
+      weight: 20
+      indicators:
+        - id: investment_total
+          name: 枢纽实际投资总额
+          year: 2023
+          field_keywords: ["投资总额"]
+          direction: positive
+          norm: max_ratio
+          points: 6
+          source_note: 对应书面评分表中投资建设能力相关条目（人工归纳）
+        - id: operation_area
+          name: 物流运营面积
+          year: 2023
+          field_keywords: ["物流运营面积"]
+          direction: positive
+          norm: max_ratio
+          points: 6
+          source_note: 对应基础设施承载能力相关条目（人工归纳）
+        - id: warehouse_area
+          name: 库房建筑面积
+          year: 2023
+          field_keywords: ["库房建筑面积"]
+          direction: positive
+          norm: max_ratio
+          points: 5
+        - id: rail_line
+          name: 铁路专用线
+          year: 2023
+          field_keywords: ["铁路专用线"]
+          direction: positive
+          norm: max_ratio
+          points: 3
+    - key: operation
+      name: 规模与增速
+      weight: 30
+      indicators:
+        - id: throughput_2023
+          name: 货物吞吐量
+          year: 2023
+          field_keywords: ["吞吐量"]
+          direction: positive
+          norm: max_ratio
+          points: 10
+        - id: throughput_growth
+          name: 吞吐量增速
+          compare_years: [2022, 2023]
+          field_keywords: ["吞吐量"]
+          direction: positive
+          norm: growth_ratio
+          clip: [-0.5, 2.0]
+          points: 5
+        - id: logistics_revenue_2023
+          name: 物流业务总收入
+          year: 2023
+          field_keywords: ["物流业务总收入"]
+          direction: positive
+          norm: max_ratio
+          points: 10
+        - id: logistics_revenue_growth
+          name: 物流业务收入增速
+          compare_years: [2022, 2023]
+          field_keywords: ["物流业务总收入"]
+          direction: positive
+          norm: growth_ratio
+          clip: [-0.5, 2.0]
+          points: 5
+    - key: network
+      name: 互联成网与核心业务
+      weight: 20
+      indicators:
+        - id: domestic_radiation
+          name: 国内辐射范围
+          year: 2023
+          field_keywords: ["辐射范围"]
+          direction: positive
+          norm: max_ratio
+          points: 5
+        - id: city_radiation
+          name: 地级及以上城市
+          year: 2023
+          field_keywords: ["城市"]
+          direction: positive
+          norm: max_ratio
+          points: 5
+        - id: type_feature
+          name: 类型特色业务能力
+          year: 2023
+          type_rules:
+            港口型: ["铁水联运", "水水中转"]
+            陆港型: ["班列"]
+            空港型: ["航空", "起降"]
+            default: ["交易额", "入驻企业"]
+          direction: positive
+          norm: max_ratio
+          points: 10
+    - key: agglomeration
+      name: 产业集聚
+      weight: 20
+      indicators:
+        - id: enterprise_total
+          name: 企业总数
+          year: 2023
+          field_keywords: ["企业总数"]
+          direction: positive
+          norm: max_ratio
+          points: 8
+        - id: a_level_logistics
+          name: A级物流企业
+          year: 2023
+          field_keywords: ["A级物流企业"]
+          direction: positive
+          norm: max_ratio
+          points: 6
+        - id: patent
+          name: 专利授权量
+          year: 2023
+          field_keywords: ["专利"]
+          direction: positive
+          norm: max_ratio
+          points: 6
+    - key: contribution
+      name: 社会贡献
+      weight: 10
+      indicators:
+        - id: tax
+          name: 上缴税收
+          year: 2023
+          field_keywords: ["税收"]
+          direction: positive
+          norm: max_ratio
+          points: 6
+        - id: employment
+          name: 从业人员
+          year: 2023
+          field_keywords: ["从业人员"]
+          direction: positive
+          norm: max_ratio
+          points: 4
+
+dea:
+  default_model: BCC
+  default_orientation: input
+  min_recommended_sample_rule: "DMU数 >= max(输入指标数*3, 输出指标数*3)"
+  presets:
+    common:
+      input_keys: [investment, land_area, warehouse_area, employees]
+      output_keys: [throughput, logistics_revenue, tax, radiation_cities]
+    港口型:
+      input_keys: [investment, operation_area, warehouse_area, employees]
+      output_keys: [throughput, logistics_revenue, tax, intermodal_volume]
+    陆港型:
+      input_keys: [investment, operation_area, rail_length, employees]
+      output_keys: [throughput, logistics_revenue, train_count, radiation_cities]
+    空港型:
+      input_keys: [investment, operation_area, warehouse_area, employees]
+      output_keys: [air_cargo, logistics_revenue, tax, route_count]
+
+validation:
+  required_identity_fields: [地区, 省份, 枢纽]
+  missing_strategy: warn
+  negative_value_strategy: reject
+  duplicate_hub_strategy: reject
+  year_scope: [2021, 2022, 2023]
+
+release_note: 当前配置用于工程落地骨架，并已补充治理元数据；正式发布前需经业务专家确认并冻结版本。
